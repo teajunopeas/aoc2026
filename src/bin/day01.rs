@@ -1,15 +1,20 @@
 // use std:::collections::BTreeMap;
 use std::fs;
 use std::collections::HashMap;
-// use std::io;
+use std::io::stdin;
 
-const N : usize = 3; // Number of most repeated numbers to consider
+// const N : usize = 3; // Number of most repeated numbers to consider
+
+fn read_number() -> u64 {
+    let mut input = String::new();
+    stdin().read_line(&mut input).expect("Failed to read line");
+    input.trim().parse::<u64>().expect("Please enter a valid number")
+}
 
 fn main() {
-
-
-
-    
+    // Read the number of most repeated numbers to consider from user input
+    println!("Enter the number of most repeated numbers to consider:");
+    let amount_of_numbers = read_number() as usize; 
 
     // Have to first, filter a list with the aparitions of the id's ant its repetitions
 
@@ -32,11 +37,14 @@ fn main() {
         // b.1 selects the value itself of u64, same for a thats the seccond element (i think)
     ); 
 
-    let product: u64 = ranked.iter()
-        .take(N)
-        .map(|(num, _)| *num) // The first element working as index
+    // changed to 128 cause it explode to quick, not much multiplications here anyways
+    let product: u128 = ranked.iter()
+        .take(amount_of_numbers)
+        .map(|(num, _)| *num as u128) // The first element working as index
         .product();
 
     
-    println!("The product of the first {} most repeated numbers is: {}", N, product);
+    println!("\nThe product of the first {} most repeated numbers is: {}", amount_of_numbers, product);
 }
+
+
