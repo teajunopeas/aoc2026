@@ -54,7 +54,13 @@ fn main() {
         .product();
 
     
-    println!("\nThe product of the first {} most repeated numbers is: {}", AMOUNT_OF_NUMBERS, product);
+    let order_str: &str = if SORT_DESCENDING {
+        "most"
+    } else {
+        "least"
+    };
+    
+    println!("\nThe product of the first {} {} repeated numbers is: {}", AMOUNT_OF_NUMBERS, order_str, product);
 }
 
 
