@@ -18,18 +18,17 @@ fn main() {
     // let word_size = word_size(&instructions);
     // println!("The size of the word is: {}", word_size);
 
-    // Initialize the previous station to the first character of the instructions and initialize distance
-    let mut previus_station = instructions
-        .chars() 
-        .next() // Here [0] doesnt work as expected, in rust better to use .chars().next().unwrap() to get the first character
-        .unwrap_or_else(|| panic!("Empty instructions"));
+    // In the example says "vvvvvv" and 35, i forgot that we always start on red,
+    // therefore fix the initial station
+    let mut previous_station = 'r'; // Initialize to the first color
     let mut distance: u32 = 0; // Accumulator for the total distance
 
-    for current_station in instructions.chars().skip(1) {
-        let step = distance_between_colors(previus_station, current_station);
-        println!("Distance from {} to {}     is: {}", previus_station, current_station, step);
+    
+    for current_station in instructions.chars(){
+        let step = distance_between_colors(previous_station, current_station);
+        println!("Distance from {} to {}     is: {}", previous_station, current_station, step);
         distance += step; // Add the distance to the total
-        previus_station = current_station; // Update the previous station to the current one for the next iteration
+        previous_station = current_station; // Update the previous station to the current one for the next iteration
     }
 
     println!("Total distance is: {}", distance);
@@ -40,10 +39,10 @@ fn distance_between_colors(color1: char, color2: char) -> u32 {
     let code1 = color_code(color1);
     let code2 = color_code(color2) ;
 
-    return if code1 > code2 {
-        (code1 - code2) as u32
+    return if code2 > code1 {
+        (code2 - code1) as u32
     } else {
-        MODULUS - (code2 - code1) as u32
+        MODULUS - code1 + code2 as u32
     };
 }
 
