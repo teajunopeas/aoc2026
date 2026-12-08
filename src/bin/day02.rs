@@ -1,14 +1,15 @@
 use std::fs;
 
 fn main() {
-    let instructions = fs::read_to_string("input_d02.txt").expect("Failed to read input file");
+    // let instructions = fs::read_to_string("input_d02.txt").expect("Failed to read input file");
+    let instructions : String = "abcabcabc".to_string(); // test for check if word repeat realy works
 
-    // Not critical, but we can guess the size of the word by trying divisors
-    let instr_len = instructions.len();
+    // Seens that the string may be unique, but have to patch as .len() is bit length not character length
+    let instr_len = instructions.chars().count();
 
     let word_size = (1..=instr_len / 2)
         .filter(|&size| instr_len % size == 0)
-        .find(|&size| instructions[..size].repeat(instr_len / size) == instructions)
+        .find(|&size| instructions[..size].repeat(instr_len / size) == instructions) // Correct to match sizes in instructions
         .unwrap_or(instr_len); // In rust we use x..y for an inclusive range
 
 
