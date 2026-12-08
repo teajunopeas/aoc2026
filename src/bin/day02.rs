@@ -18,19 +18,7 @@ fn main() {
     // let word_size = word_size(&instructions);
     // println!("The size of the word is: {}", word_size);
 
-    // In the example says "vvvvvv" and 35, i forgot that we always start on red,
-    // therefore fix the initial station
-    let mut previous_station = 'r'; // Initialize to the first color
-    let mut distance: u32 = 0; // Accumulator for the total distance
-
-    
-    for current_station in instructions.chars(){
-        let step = distance_between_colors(previous_station, current_station);
-        println!("Distance from {} to {}     is: {}", previous_station, current_station, step);
-        distance += step; // Add the distance to the total
-        previous_station = current_station; // Update the previous station to the current one for the next iteration
-    }
-
+    let distance = calculate_distance_in_instructions(instructions);
     println!("Total distance is: {}", distance);
 }
 
@@ -46,6 +34,23 @@ fn distance_between_colors(color1: char, color2: char) -> u32 {
     };
 }
 
+fn calculate_distance_in_instructions(instructions: &str) -> u32 {
+    // In the example says "vvvvvv" and 35, i forgot that we always start on red,
+    // therefore fix the initial station
+    let mut previous_station = 'r'; // Initialize to the first color
+    let mut distance: u32 = 0; // Accumulator for the total distance
+
+    
+    for current_station in instructions.chars(){
+        let step = distance_between_colors(previous_station, current_station);
+        // println!("Distance from {} to {}     is: {}", previous_station, current_station, step);
+        distance += step; // Add the distance to the total
+        previous_station = current_station; // Update the previous station to the current one for the next iteration
+    }
+
+    return distance;
+}
+
 // fn word_size(instructions: &str) -> usize {
 //     let instr_len = instructions.chars().count();
 //
@@ -58,3 +63,24 @@ fn distance_between_colors(color1: char, color2: char) -> u32 {
 //     // println!("The size of the word is: {}", word_size); // Probably useless as the operation itself will be really cheap, but useful for proving the repeating numbers
 //     return word_size;
 // }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_distance_between_colors() {
+        assert_eq!(distance_between_colors('r', 'o'), 1);
+        assert_eq!(distance_between_colors('o', 'r'), 5);
+        assert_eq!(distance_between_colors('o', 'o'), 6);
+        assert_eq!(distance_between_colors('r', 'v'), 5);
+    }
+
+    #[test]
+    fn test_example_input() {
+        assert_eq!(calculate_distance_in_instructions("roygbv"), 11);
+        assert_eq!(calculate_distance_in_instructions("vbgyor"), 30);
+        assert_eq!(calculate_distance_in_instructions("vvvvvv"), 35);
+    }
+}
