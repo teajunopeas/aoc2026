@@ -1,14 +1,16 @@
 use std::fs;
 
-const INPUT_FILE: &str = "input_d02.txt"; // Input file name
-const COLORS : &[char] = &['r', 'o', 'y', 'g', 'b', 'v']; // List of colors
-const MODULUS : u32 = COLORS.len() as u32; // Number of colors, used for wrapping around
 
-fn color_code(color: char) -> u32 {
+
+const INPUT_FILE: &str = "input_d02.txt"; // Input file name
+const COLORS : &[char] = &['r', 'o', 'y', 'g', 'b', 'v']; // List of colors, maybe can be dinamicaly infeared, not practical cause we need order
+const MODULUS: usize = COLORS.len(); // Number of colors, used for wrapping around
+
+fn color_code(color: char) -> usize {
     COLORS
         .iter()
         .position(|&c| c == color)
-        .unwrap_or_else(|| panic!("Invalid color code {color}")) as u32 // Get the index of the color in the COLORS array, or panic if not found
+        .unwrap_or_else(|| panic!("Invalid color code {color}")) // Get the index of the color in the COLORS array, or panic if not found
 }
 
 fn main() {
@@ -20,36 +22,75 @@ fn main() {
 
     let distance = calculate_distance_in_instructions(instructions);
     println!("Total distance is: {}", distance);
-}
 
 
-fn distance_between_colors(color1: char, color2: char) -> u32 {
+    let max_distance = calculate_max_distance(instructions);
+    println!("Maximum possible distance is: {}", max_distance);
+} 
+
+
+
+
+fn distance_between_colors(color1: char, color2: char) -> usize {
     let code1 = color_code(color1);
     let code2 = color_code(color2) ;
 
-    return if code2 > code1 {
-        (code2 - code1) as u32
+    if code2 > code1 {
+        code2 - code1
     } else {
-        MODULUS - code1 + code2 as u32
-    };
+        MODULUS - code1 + code2
+    }
 }
 
-fn calculate_distance_in_instructions(instructions: &str) -> u32 {
+fn calculate_distance_in_instructions(instructions: &str) -> usize {
     // In the example says "vvvvvv" and 35, i forgot that we always start on red,
     // therefore fix the initial station
-    let mut previous_station = 'r'; // Initialize to the first color
-    let mut distance: u32 = 0; // Accumulator for the total distance
+    let mut previous_station = COLORS[0]; // Initialize to the first color
+    let mut total_ditance: usize = 0; // Accumulator for the total distance
 
     
     for current_station in instructions.chars(){
         let step = distance_between_colors(previous_station, current_station);
         // println!("Distance from {} to {}     is: {}", previous_station, current_station, step);
-        distance += step; // Add the distance to the total
+        total_ditance += step; // Add the distance to the total
         previous_station = current_station; // Update the previous station to the current one for the next iteration
     }
 
-    return distance;
+    return total_ditance;
 }
+
+// There is a much simpler method than build the hole string, just calculate the backward distance from the starting color
+// For a proof of why this greedy strategy is optimal, see [day02.md](../../docs/day02.md).
+fn calculate_max_distance(instructions: &str) -> usize {
+    let start_code: usize = color_code(COLORS[0]);
+    let mut instruction_count = 0; // Acumulator for the instructions, highly likely early quit so its usefull
+    for color in instructions.chars() {
+        color_code(color);
+        instruction_count += 1;
+    }
+
+    let mut seen_colors = [false; MODULUS]; // Can store an array of seen or not colors for early quit
+    let mut distinct_color_count = 0;
+    let mut max_backward_distance = 0;
+    for color in instructions.chars() {
+        let code = color_code(color);
+        if seen_colors[code] {
+            continue;
+        }
+
+        seen_colors[code] = true;
+        distinct_color_count += 1;
+        let backward_distance = (start_code + MODULUS - code) % MODULUS;
+        max_backward_distance = max_backward_distance.max(backward_distance);
+
+        if distinct_color_count == MODULUS {
+            break;
+        }
+    }
+
+    instruction_count * MODULUS - max_backward_distance
+}
+
 
 // fn word_size(instructions: &str) -> usize {
 //     let instr_len = instructions.chars().count();
@@ -77,10 +118,34 @@ mod tests {
         assert_eq!(distance_between_colors('r', 'v'), 5);
     }
 
+
     #[test]
     fn test_example_input() {
         assert_eq!(calculate_distance_in_instructions("roygbv"), 11);
         assert_eq!(calculate_distance_in_instructions("vbgyor"), 30);
         assert_eq!(calculate_distance_in_instructions("vvvvvv"), 35);
+    }
+
+    #[test]
+    fn test_calculate_max_distance() {
+        assert_eq!(calculate_max_distance("roygbv"), 31);
+        assert_eq!(calculate_max_distance("vvvvvv"), 35);
+        assert_eq!(calculate_max_distance(""), 0);
+    }
+
+    #[test]
+    fn test_all_color_combinations() {
+        for &a in COLORS {
+            for &b in COLORS {
+                let d = distance_between_colors(a, b);
+
+                assert!(d >= 1 && d <= MODULUS); // Ensure the distance is within the valid range
+
+                let code_a = color_code(a);
+                let code_b = color_code(b);
+
+                assert_eq!((code_a + d) % MODULUS, code_b); // Verify that the distance calculation wraps around correctly*
+            }
+        }
     }
 }
