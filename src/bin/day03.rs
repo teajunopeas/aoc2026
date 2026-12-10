@@ -1,13 +1,11 @@
-/// COmo idea principal del algoritmo, primero a aprvechar, el mapa es cuadrado
-/// luego como tal se puede buscar sobre las filas por ej o las columnas, seguramente el numero de arboles es sparse
-/// 
-/// Sea por ejemplo
+/// For the seccond part, just iterate thougt every posible pair in the tres, not elegant solution in here just
+/// a little bit of case handeling and ensure that if it stays outside early quit
 use std::fs;
 
 const INPUT_FILE: &str = "input_d03.txt"; // Input file name
 
 
-fn count_grid_squares(grid_str: &str) -> usize{
+fn count_grid_strait_squares(grid_str: &str) -> usize{
     let grid: Vec<Vec<bool>> = grid_str // Simplify the parsing of the grid into a 2D vector of booleans
         .lines()
         .map(|line| line.chars().map(|c| c == '#').collect())
@@ -61,6 +59,15 @@ fn count_grid_squares(grid_str: &str) -> usize{
 
 fn main() {
     let input = fs::read_to_string(INPUT_FILE).expect("Failed to read input file");
-    let total_squares = count_grid_squares(&input);
+    let mut trees = 0;
+    for line in input.lines() {
+        for character in line.chars() {
+            if character == '#' {
+                trees += 1;
+            }
+        }
+    }
+    println!("Total amount of trees: {trees}");
+    let total_squares = count_grid_strait_squares(&input);
     println!("Total grid-aligned squares: {total_squares}");
 } 
